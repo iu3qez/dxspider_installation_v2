@@ -86,6 +86,23 @@ mariadb-stop: ## Stop setup MariaDB
 mariadb-logs: ## Logs setup MariaDB
 	@docker compose -f docker-compose.mariadb.yml logs -f
 
+# Comandi per immagini Perl ottimizzate
+perl-start: ## Avvia con immagine Perl base (build più veloce)
+	@echo "🐪 Avvio con immagine Perl..."
+	@docker compose -f docker-compose.perl.yml up --build -d
+
+perl-stop: ## Stop immagine Perl
+	@echo "🐪 Stop immagine Perl..."
+	@docker compose -f docker-compose.perl.yml down
+
+alpine-start: ## Avvia con Alpine Perl (immagine più leggera)
+	@echo "🏔️  Avvio con Alpine Perl..."
+	@docker compose -f docker-compose.alpine.yml up --build -d
+
+alpine-stop: ## Stop Alpine Perl
+	@echo "🏔️  Stop Alpine Perl..."
+	@docker compose -f docker-compose.alpine.yml down
+
 # Operazioni di backup
 backup: ## Backup dei dati DXSpider
 	@echo "💾 Backup dati DXSpider..."

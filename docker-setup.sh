@@ -180,6 +180,14 @@ case "${1:-}" in
         print_header "Avvio modalità sviluppo..."
         docker compose -f docker-compose.dev.yml up --build -d
         ;;
+    "perl")
+        print_header "Avvio con immagine Perl base..."
+        docker compose -f docker-compose.perl.yml up --build -d
+        ;;
+    "alpine")
+        print_header "Avvio con Alpine Perl..."
+        docker compose -f docker-compose.alpine.yml up --build -d
+        ;;
     "status")
         show_status
         ;;
@@ -199,6 +207,8 @@ case "${1:-}" in
         echo "  status     - Mostra status container"
         echo "  mariadb    - Avvia con supporto MariaDB completo"
         echo "  dev        - Avvia in modalità sviluppo"
+        echo "  perl       - Avvia con immagine Perl base (build veloce)"
+        echo "  alpine     - Avvia con Alpine Perl (immagine leggera)"
         echo "  help       - Mostra questo aiuto"
         ;;
     *)

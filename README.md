@@ -29,10 +29,11 @@ cd dxspider_installation_v2
 # Quick setup with interactive script
 ./docker-setup.sh
 
-# Or manual setup
-cp .env.example .env
-nano .env  # Edit with your callsign and information
-docker compose up -d
+# Or choose your preferred image:
+docker compose up -d                                    # Standard Ubuntu
+docker compose -f docker-compose.perl.yml up -d        # Perl optimized (faster)
+docker compose -f docker-compose.alpine.yml up -d      # Alpine (lightweight)
+docker compose -f docker-compose.mariadb.yml up -d     # With MariaDB
 ```
 
 ### Access Your Cluster
