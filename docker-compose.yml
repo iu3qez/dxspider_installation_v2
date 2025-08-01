@@ -4,8 +4,8 @@ services:
     container_name: dxspider-mojo
     restart: unless-stopped
     ports:
-      - "7300:7300"  # DXSpider telnet port
-      - "8080:8080"  # Mojo web interface
+      - "${TELNET_PORT:-7300}:7300"  # DXSpider telnet port
+      - "${WEB_PORT:-8080}:8080"     # Mojo web interface
     volumes:
       - ./data/spider:/home/sysop/spider:rw
       - ./data/local:/spider/local:rw
@@ -14,6 +14,7 @@ services:
     environment:
       - DXCALL=${DXCALL}
       - SELFCALL=${SELFCALL}
+      - SYSOP_PASSWORD=${SYSOP_PASSWORD:-changeme123}
       - MYNAME=${MYNAME}
       - EMAIL=${EMAIL}
       - MYLOCATOR=${MYLOCATOR}

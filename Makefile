@@ -103,6 +103,15 @@ alpine-stop: ## Stop Alpine Perl
 	@echo "🏔️  Stop Alpine Perl..."
 	@docker compose -f docker-compose.alpine.yml down
 
+# Setup semplificato (senza volume bind per spider repo)
+simple-start: ## Avvia setup semplificato (repository nel container)
+	@echo "⚡ Avvio setup semplificato..."
+	@docker compose -f docker-compose.simple.yml up --build -d
+
+simple-stop: ## Stop setup semplificato
+	@echo "⚡ Stop setup semplificato..."
+	@docker compose -f docker-compose.simple.yml down
+
 # Operazioni di backup
 backup: ## Backup dei dati DXSpider
 	@echo "💾 Backup dati DXSpider..."

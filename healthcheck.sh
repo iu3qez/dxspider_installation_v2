@@ -43,6 +43,17 @@ check_config() {
     fi
 }
 
+# Verifica che il repository spider sia clonato
+check_spider_repo() {
+    if [ -d "/home/sysop/spider" ] && [ -f "/home/sysop/spider/perl/cluster.pl" ]; then
+        log "DXSpider repository found"
+        return 0
+    else
+        log "WARNING: DXSpider repository not found or incomplete"
+        return 1
+    fi
+}
+
 # Test di connessione basico
 test_connection() {
     # Timeout di 5 secondi per il test
@@ -62,11 +73,12 @@ main() {
     local exit_code=0
     
     # Controlli essenziali
+    check_spider_repo || exit_code=1
     check_process || exit_code=1
     check_config || exit_code=1
     
     # Controlli di rete (non bloccanti durante startup)
-    if [ -f "/spider/local/.initialized" ]; then
+    if [ -f "/spider/local_data/.initialized" ]; then
         check_telnet_port || exit_code=1
         test_connection
     else

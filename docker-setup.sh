@@ -110,12 +110,21 @@ show_status() {
     # Mostra container status
     docker compose ps
     
+    # Leggi le porte dal file .env se esiste
+    local telnet_port=7300
+    local web_port=8080
+    
+    if [ -f ".env" ]; then
+        telnet_port=$(grep "^TELNET_PORT=" .env 2>/dev/null | cut -d'=' -f2 || echo "7300")
+        web_port=$(grep "^WEB_PORT=" .env 2>/dev/null | cut -d'=' -f2 || echo "8080")
+    fi
+    
     echo ""
     print_status "Container DXSpider è in esecuzione!"
     echo ""
     echo "Accesso al cluster:"
-    echo "  - Telnet: telnet localhost 7300"
-    echo "  - Web interface: http://localhost:8080"
+    echo "  - Telnet: telnet localhost ${telnet_port}"
+    echo "  - Web interface: http://localhost:${web_port}"
     echo "  - Console: docker compose exec dxspider dx"
     echo ""
     echo "Comandi utili:"
@@ -188,6 +197,10 @@ case "${1:-}" in
         print_header "Avvio con Alpine Perl..."
         docker compose -f docker-compose.alpine.yml up --build -d
         ;;
+    "simple")
+        print_header "Avvio setup semplificato..."
+        docker compose -f docker-compose.simple.yml up --build -d
+        ;;
     "status")
         show_status
         ;;
@@ -209,6 +222,7 @@ case "${1:-}" in
         echo "  dev        - Avvia in modalità sviluppo"
         echo "  perl       - Avvia con immagine Perl base (build veloce)"
         echo "  alpine     - Avvia con Alpine Perl (immagine leggera)"
+        echo "  simple     - Avvia setup semplificato (repository nel container)"
         echo "  help       - Mostra questo aiuto"
         ;;
     *)

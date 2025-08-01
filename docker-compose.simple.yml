@@ -1,0 +1,41 @@
+# Docker Compose senza volume bind per spider repository
+# Utilizza solo volumi per i dati di configurazione e runtime
+# Questo evita problemi di sovrascrizione del repository durante il mount
+
+services:
+  dxspider:
+    build: .
+    container_name: dxspider-mojo-simple
+    restart: unless-stopped
+    ports:
+      - "${TELNET_PORT:-7300}:7300"  # DXSpider telnet port
+      - "${WEB_PORT:-8080}:8080"     # Mojo web interface
+    volumes:
+      # Solo i dati essenziali come volumi bind
+      - ./data/local:/spider/local:rw
+      - ./data/local_cmd:/spider/local_cmd:rw
+      - ./data/local_data:/spider/local_data:rw
+      # Il repository spider rimane nel container (no volume bind)
+    environment:
+      - DXCALL=${DXCALL}
+      - SELFCALL=${SELFCALL}
+      - SYSOP_PASSWORD=${SYSOP_PASSWORD:-changeme123}
+      - MYNAME=${MYNAME}
+      - EMAIL=${EMAIL}
+      - MYLOCATOR=${MYLOCATOR}
+      - MYQTH=${MYQTH}
+      - TIMEZONE=${TIMEZONE:-UTC}
+    env_file:
+      - .env
+    networks:
+      - dxspider-net
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+networks:
+  dxspider-net:
+    driver: bridge

@@ -42,10 +42,6 @@ RUN groupadd -g 251 spider && \
 # Create symbolic link for spider directory
 RUN ln -s /home/sysop/spider /spider
 
-# Create console and debug command links
-RUN ln -s /spider/perl/console.pl /usr/local/bin/dx && \
-    ln -s /spider/perl/*dbg /usr/local/bin/
-
 # Set working directory
 WORKDIR /home/sysop
 
@@ -74,11 +70,17 @@ RUN cp /spider/perl/DXVars.pm.issue /spider/local/DXVars.pm && \
 # Switch back to root for final setup
 USER root
 
+# Create console and debug command links (after spider exists)
+RUN ln -s /spider/perl/console.pl /usr/local/bin/dx && \
+    ln -s /spider/perl/*dbg /usr/local/bin/
+
 # Copy entrypoint and healthcheck scripts
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY healthcheck.sh /usr/local/bin/healthcheck.sh
+COPY set_password.pl /usr/local/bin/set_password.pl
 RUN chmod +x /usr/local/bin/entrypoint.sh && \
-    chmod +x /usr/local/bin/healthcheck.sh
+    chmod +x /usr/local/bin/healthcheck.sh && \
+    chmod +x /usr/local/bin/set_password.pl
 
 # Expose DXSpider ports
 EXPOSE 8080 7300

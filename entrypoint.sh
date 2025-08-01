@@ -60,25 +60,81 @@ update_dxvars() {
 create_sysop_user() {
     echo "Creating basic sysop user configuration..."
     
-    # Switch to sysop user and create basic user file
-    su - sysop -c "cd /spider && ./perl/create_sysop.pl" || echo "Sysop user already exists or creation failed"
+    # Check if spider directory exists and has content
+    if [ ! -d "/home/sysop/spider" ] || [ -z "$(ls -A /home/sysop/spider 2>/dev/null)" ]; then
+        echo "Spider directory is empty, cloning DXSpider repository..."
+        su - sysop -c "
+            cd /home/sysop && 
+            git clone git://scm.dxcluster.org/scm/spider && 
+            cd spider && 
+            git reset --hard && 
+            git pull && 
+            git checkout --track -b mojo origin/mojo
+        "
+    else
+        echo "Spider directory found with content, using existing repository"
+    fi
+    
+    # Ensure we're in the spider directory and it exists
+    if [ -d "/home/sysop/spider" ] && [ -f "/home/sysop/spider/perl/create_sysop.pl" ]; then
+        # Create basic user file
+        su - sysop -c "cd /home/sysop/spider && ./perl/create_sysop.pl" || echo "Sysop user creation failed or already exists"
+        
+        # Set password for sysop user if provided
+        if [ -n "$SYSOP_PASSWORD" ] && [ -n "$SELFCALL" ]; then
+            echo "Setting password for sysop user $SELFCALL..."
+            # Use our custom password setting script
+            /usr/local/bin/set_password.pl "$SELFCALL" "$SYSOP_PASSWORD" || \
+            echo "Password setting failed - can be set manually via telnet console"
+        fi
+    else
+        echo "Error: Spider directory or create_sysop.pl not found after setup"
+        return 1
+    fi
+}
+
+# Function to setup initial configuration
+setup_initial_config() {
+    echo "Setting up initial configuration..."
+    
+    # Create required directories
+    mkdir -p /spider/local /spider/local_cmd /spider/local_data
+    
+    # Copy configuration files if they don't exist
+    if [ ! -f "/spider/local/DXVars.pm" ] && [ -f "/home/sysop/spider/perl/DXVars.pm.issue" ]; then
+        echo "Creating initial DXVars.pm..."
+        cp /home/sysop/spider/perl/DXVars.pm.issue /spider/local/DXVars.pm
+        chown sysop:spider /spider/local/DXVars.pm
+    fi
+    
+    if [ ! -f "/spider/local/Listeners.pm" ] && [ -f "/home/sysop/spider/perl/Listeners.pm" ]; then
+        echo "Creating initial Listeners.pm..."
+        cp /home/sysop/spider/perl/Listeners.pm /spider/local/Listeners.pm
+        sed -i '17s/#//' /spider/local/Listeners.pm
+        chown sysop:spider /spider/local/Listeners.pm
+    fi
 }
 
 # Function to setup permissions
 setup_permissions() {
     echo "Setting up permissions..."
     
-    # Ensure proper ownership
-    chown -R sysop:spider /home/sysop/spider /spider/local /spider/local_cmd 2>/dev/null || true
+    # Ensure directories exist
+    mkdir -p /home/sysop/spider /spider/local /spider/local_cmd /spider/local_data
     
-    # Set proper permissions
-    find /home/sysop/spider -type d -exec chmod 2775 {} \; 2>/dev/null || true
-    find /home/sysop/spider -type f -exec chmod 775 {} \; 2>/dev/null || true
+    # Ensure proper ownership
+    chown -R sysop:spider /home/sysop/spider /spider/local /spider/local_cmd /spider/local_data 2>/dev/null || true
+    
+    # Set proper permissions if spider directory has content
+    if [ -d "/home/sysop/spider" ] && [ "$(ls -A /home/sysop/spider 2>/dev/null)" ]; then
+        find /home/sysop/spider -type d -exec chmod 2775 {} \; 2>/dev/null || true
+        find /home/sysop/spider -type f -exec chmod 775 {} \; 2>/dev/null || true
+    fi
 }
 
 # Function to check if this is first run
 is_first_run() {
-    [ ! -f "/spider/local/.initialized" ]
+    [ ! -f "/spider/local_data/.initialized" ]
 }
 
 # Main initialization
@@ -99,6 +155,9 @@ main() {
     if is_first_run; then
         echo "First run detected - performing initial setup..."
         
+        # Setup initial configuration
+        setup_initial_config
+        
         # Update configuration
         update_dxvars
         
@@ -106,8 +165,8 @@ main() {
         create_sysop_user
         
         # Mark as initialized
-        touch /spider/local/.initialized
-        chown sysop:spider /spider/local/.initialized
+        touch /spider/local_data/.initialized
+        chown sysop:spider /spider/local_data/.initialized
         
         echo "Initial setup completed"
     else

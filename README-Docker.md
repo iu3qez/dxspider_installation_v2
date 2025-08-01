@@ -80,8 +80,19 @@ EMAIL=mario@example.com  # Tua email
 MYLOCATOR=JN61FW         # Tuo locator
 MYQTH=Roma,Italy         # Tua QTH
 
+# Configurazione porte (host:container)
+TELNET_PORT=7300         # Porta telnet (default: 7300)
+WEB_PORT=8080            # Porta web interface (default: 8080)
+
 # Impostazioni opzionali
 TIMEZONE=Europe/Rome     # Timezone
+```
+
+**Nota importante sulle porte:**
+- `TELNET_PORT`: configura la porta dell'host su cui sarà accessibile il servizio telnet
+- `WEB_PORT`: configura la porta dell'host su cui sarà accessibile l'interfaccia web
+- Le porte interne del container rimangono sempre 7300 (telnet) e 8080 (web)
+- Formato: `PORTA_HOST:PORTA_CONTAINER` (esempio: `8083:8080`)
 ```
 
 ### Struttura dei volumi
@@ -142,8 +153,25 @@ show/dx/statistics
 
 ## Porte esposte
 
-- **7300**: Porta telnet DXSpider
-- **8080**: Interfaccia web Mojo
+Le porte sono configurabili tramite il file `.env`:
+
+- **TELNET_PORT** (default 7300): Porta telnet DXSpider
+- **WEB_PORT** (default 8080): Interfaccia web Mojo
+
+**Esempi di configurazione:**
+```bash
+# Setup standard
+TELNET_PORT=7300
+WEB_PORT=8080
+
+# Setup su porte alternative
+TELNET_PORT=17300
+WEB_PORT=8083
+
+# Accesso con porte personalizzate
+telnet localhost 17300
+http://localhost:8083
+```
 
 ## Backup e Ripristino
 

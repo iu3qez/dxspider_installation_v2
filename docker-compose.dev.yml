@@ -6,8 +6,8 @@ services:
     container_name: dxspider-mojo-dev
     restart: unless-stopped
     ports:
-      - "7300:7300"  # DXSpider telnet port
-      - "8080:8080"  # Mojo web interface
+      - "${TELNET_PORT:-7300}:7300"  # DXSpider telnet port
+      - "${WEB_PORT:-8080}:8080"     # Mojo web interface
     volumes:
       # Bind mount per sviluppo - modifica diretta dei file
       - ./data/spider:/home/sysop/spider:rw
