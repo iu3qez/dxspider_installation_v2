@@ -37,9 +37,11 @@ docker compose -f docker-compose.mariadb.yml up -d     # With MariaDB
 ```
 
 ### Access Your Cluster
-- **Telnet**: `telnet localhost 7300`
+- **Telnet**: `telnet localhost 7300` (user: your callsign, password: see .env file)
 - **Web Interface**: `http://localhost:8080`
 - **Console**: `docker compose exec dxspider dx`
+
+⚠️ **Security Note**: Change the default password in `.env` file (SYSOP_PASSWORD) before production use!
 
 For complete Docker documentation, see [README-Docker.md](README-Docker.md).
 

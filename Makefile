@@ -4,7 +4,10 @@
 
 # Default target
 help: ## Mostra questo aiuto
-	@echo "DXSpider Mojo Docker - Comandi disponibili:"
+		@echo "🔐 Password Commands:"
+	@echo "  reset-password    - Reset user password (forces re-initialization)"
+	@echo "  show-config       - Show current configuration from .env file"
+	@echo "  test-connection   - Test telnet connection to cluster"
 	@echo ""
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}'
 	@echo ""
@@ -145,3 +148,20 @@ info: ## Informazioni sistema Docker
 	@docker compose version
 	@echo ""
 	@docker system df
+
+# Gestione Password
+reset-password: ## Reset password utente (forza re-inizializzazione)
+	@echo "🔐 Reset password utente..."
+	@docker compose down
+	@docker run --rm -v $$(pwd)/data:/data busybox rm -f /data/local_data/.initialized /data/local_data/users.v3j
+	@echo "✅ Password reset completato. Riavvia il container per applicare la nuova password."
+
+show-config: ## Mostra configurazione attuale dal file .env
+	@echo "🔧 Configurazione attuale:"
+	@echo "=========================="
+	@grep -E "^(DXCALL|SELFCALL|SYSOP_PASSWORD|MYNAME|EMAIL|MYLOCATOR|MYQTH|TIMEZONE|TELNET_PORT|WEB_PORT)=" .env | sed 's/SYSOP_PASSWORD=.*/SYSOP_PASSWORD=***hidden***/'
+
+test-connection: ## Test connessione telnet al cluster
+	@echo "🔌 Test connessione telnet..."
+	@timeout 5 bash -c 'nc -zv localhost $$(grep TELNET_PORT .env | cut -d= -f2 | sed "s/[^0-9]//g")' 2>/dev/null && echo "✅ Porta telnet accessibile" || echo "❌ Porta telnet non accessibile"
+	@timeout 5 bash -c 'nc -zv localhost $$(grep WEB_PORT .env | cut -d= -f2 | sed "s/[^0-9]//g")' 2>/dev/null && echo "✅ Porta web accessibile" || echo "❌ Porta web non accessibile"

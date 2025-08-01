@@ -121,6 +121,7 @@ setup_permissions() {
     
     # Ensure directories exist
     mkdir -p /home/sysop/spider /spider/local /spider/local_cmd /spider/local_data
+    mkdir -p /home/sysop/spider/connect
     
     # Ensure proper ownership
     chown -R sysop:spider /home/sysop/spider /spider/local /spider/local_cmd /spider/local_data 2>/dev/null || true

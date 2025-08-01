@@ -21,6 +21,7 @@ services:
     environment:
       - DXCALL=${DXCALL}
       - SELFCALL=${SELFCALL}
+      - SYSOP_PASSWORD=${SYSOP_PASSWORD:-changeme123}
       - MYNAME=${MYNAME}
       - EMAIL=${EMAIL}
       - MYLOCATOR=${MYLOCATOR}

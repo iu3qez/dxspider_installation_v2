@@ -53,11 +53,14 @@ docker compose -f docker-compose.simple.yml down
 
 - **Cluster Callsign**: IU3QEZ-2
 - **Personal Callsign**: IU3QEZ  
+- **Password Sysop**: changeme123 (configurata in .env come SYSOP_PASSWORD)
 - **Nome**: Simo
 - **Email**: iu3qez@gmail.com
 - **Locator**: JN55RR
 - **QTH**: Thiene,Italy
 - **Timezone**: Europe/Rome
+
+⚠️ **IMPORTANTE**: Cambia la password predefinita nel file `.env` prima di usare il sistema in produzione!
 
 ## 📝 Connessione DX Cluster
 
@@ -68,10 +71,13 @@ docker compose -f docker-compose.simple.yml down
    
 2. **Al login inserire**: `IU3QEZ`
 
-3. **Comandi DX disponibili**:
+3. **Se richiesta, la password è**: `changeme123` (definita in .env come SYSOP_PASSWORD)
+
+4. **Comandi DX disponibili**:
    - `sh/dx` - Mostra ultimi DX spots
    - `sh/dx 20m` - DX spots su 20 metri
    - `sh/wwv` - Propagazione
+   - `set/password <new_password>` - Cambia password utente
    - `help` - Lista comandi disponibili
 
 ## 🌐 Interfaccia Web
