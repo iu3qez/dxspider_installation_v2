@@ -1,0 +1,66 @@
+services:
+  dxspider:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: dxspider-mojo-dev
+    restart: unless-stopped
+    ports:
+      - "7300:7300"  # DXSpider telnet port
+      - "8080:8080"  # Mojo web interface
+    volumes:
+      # Bind mount per sviluppo - modifica diretta dei file
+      - ./data/spider:/home/sysop/spider:rw
+      - ./data/local:/spider/local:rw
+      - ./data/local_cmd:/spider/local_cmd:rw
+      - ./data/local_data:/spider/local_data:rw
+      # Mount dello script di installazione per debug
+      - ./install_dxspider.sh:/opt/install_dxspider.sh:ro
+      - ./distro_actions.conf:/opt/distro_actions.conf:ro
+    environment:
+      - DXCALL=${DXCALL}
+      - SELFCALL=${SELFCALL}
+      - MYNAME=${MYNAME}
+      - EMAIL=${EMAIL}
+      - MYLOCATOR=${MYLOCATOR}
+      - MYQTH=${MYQTH}
+      - TIMEZONE=${TIMEZONE:-UTC}
+      - DEBUG=1  # Abilita debug in sviluppo
+    env_file:
+      - .env
+    networks:
+      - dxspider-net
+    # In sviluppo, healthcheck più frequente
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/healthcheck.sh"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    # Mantieni il container in esecuzione anche se il comando principale fallisce
+    tty: true
+    stdin_open: true
+
+  # Servizio opzionale per database MySQL/MariaDB
+  database:
+    image: mariadb:10.11
+    container_name: dxspider-db-dev
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: dxspider_root
+      MYSQL_DATABASE: dxspider
+      MYSQL_USER: dxspider
+      MYSQL_PASSWORD: dxspider_pass
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      - dxspider-net
+
+networks:
+  dxspider-net:
+    driver: bridge
+
+volumes:
+  db_data:

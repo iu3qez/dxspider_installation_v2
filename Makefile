@@ -1,0 +1,121 @@
+# DXSpider Docker Makefile
+
+.PHONY: help build start stop restart logs shell console status clean setup dev
+
+# Default target
+help: ## Mostra questo aiuto
+	@echo "DXSpider Mojo Docker - Comandi disponibili:"
+	@echo ""
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}'
+	@echo ""
+
+setup: ## Setup iniziale completo
+	@echo "🚀 Setup iniziale DXSpider Docker..."
+	@./docker-setup.sh
+
+build: ## Build dell'immagine Docker
+	@echo "🔨 Building Docker image..."
+	@docker compose build
+
+start: ## Avvia il container
+	@echo "▶️  Avvio container DXSpider..."
+	@docker compose up -d
+
+stop: ## Ferma il container
+	@echo "⏹️  Stop container DXSpider..."
+	@docker compose down
+
+restart: stop start ## Restart del container
+
+logs: ## Mostra i logs del container
+	@echo "📋 Logs DXSpider container:"
+	@docker compose logs -f dxspider
+
+shell: ## Accesso shell del container
+	@echo "🐚 Accesso shell container..."
+	@docker compose exec dxspider bash
+
+console: ## Accesso console DXSpider
+	@echo "📻 Accesso console DXSpider..."
+	@docker compose exec dxspider dx
+
+status: ## Mostra status del container
+	@echo "📊 Status container:"
+	@docker compose ps
+	@echo ""
+	@echo "🌐 Servizi disponibili:"
+	@echo "  - Telnet: telnet localhost 7300"
+	@echo "  - Web: http://localhost:8080"
+
+health: ## Verifica health del container
+	@echo "🏥 Health check:"
+	@docker compose exec dxspider /usr/local/bin/healthcheck.sh
+
+clean: ## Pulizia completa (rimuove container, volumi e immagini)
+	@echo "🧹 Pulizia completa..."
+	@docker compose down -v
+	@docker compose down --rmi all
+	@rm -rf ./data/
+
+reset: clean setup ## Reset completo (clean + setup)
+
+# Comandi per sviluppo
+dev-start: ## Avvia in modalità sviluppo
+	@echo "🔧 Avvio modalità sviluppo..."
+	@docker compose -f docker-compose.dev.yml up -d
+
+dev-stop: ## Stop modalità sviluppo
+	@echo "🔧 Stop modalità sviluppo..."
+	@docker compose -f docker-compose.dev.yml down
+
+dev-logs: ## Logs modalità sviluppo
+	@docker compose -f docker-compose.dev.yml logs -f dxspider
+
+dev-shell: ## Shell modalità sviluppo
+	@docker compose -f docker-compose.dev.yml exec dxspider bash
+
+# Comandi per MariaDB
+mariadb-start: ## Avvia con supporto MariaDB completo
+	@echo "🗄️  Avvio con MariaDB..."
+	@docker compose -f docker-compose.mariadb.yml up -d
+
+mariadb-stop: ## Stop setup MariaDB
+	@echo "🗄️  Stop setup MariaDB..."
+	@docker compose -f docker-compose.mariadb.yml down
+
+mariadb-logs: ## Logs setup MariaDB
+	@docker compose -f docker-compose.mariadb.yml logs -f
+
+# Operazioni di backup
+backup: ## Backup dei dati DXSpider
+	@echo "💾 Backup dati DXSpider..."
+	@tar -czf dxspider-backup-$(shell date +%Y%m%d-%H%M%S).tar.gz ./data/
+	@echo "✅ Backup completato: dxspider-backup-$(shell date +%Y%m%d-%H%M%S).tar.gz"
+
+# Aggiornamenti
+update: ## Aggiorna DXSpider dal repository upstream
+	@echo "🔄 Aggiornamento DXSpider..."
+	@docker compose exec dxspider su - sysop -c "cd /spider && git pull"
+
+# Controllo configurazione
+config-check: ## Verifica configurazione
+	@echo "⚙️  Verifica configurazione:"
+	@docker compose config
+
+# Pulizia selettiva
+clean-logs: ## Pulizia logs Docker
+	@echo "🧹 Pulizia logs Docker..."
+	@docker system prune -f
+
+clean-images: ## Pulizia immagini non utilizzate
+	@echo "🧹 Pulizia immagini..."
+	@docker image prune -f
+
+# Informazioni sistema
+info: ## Informazioni sistema Docker
+	@echo "ℹ️  Informazioni sistema:"
+	@docker version
+	@echo ""
+	@docker compose version
+	@echo ""
+	@docker system df

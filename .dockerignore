@@ -1,0 +1,42 @@
+# # Docker related
+.docker/
+docker-compose.override.yml
+docker-compose.*.yml
+Dockerfile.*
+*.md
+
+# Data directories (will be created by docker compose)
+data/
+logs/r Docker - Ignore patterns
+
+# Docker related
+.docker/
+docker-compose.override.yml
+
+# Data directories (will be created by docker-compose)
+data/
+logs/
+
+# Environment files with sensitive data
+.env.local
+.env.production
+
+# Temporary files
+*.tmp
+*.temp
+.tmp/
+
+# Editor files
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Backup files
+*.backup
+*.bak
+dxspider-backup-*.tar.gz

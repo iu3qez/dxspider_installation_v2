@@ -2,10 +2,45 @@
 
 This script is designed to install and configure a **DXSpider Cluster** using the **MOJO repository** efficiently and in just a few minutes.
 
+## 🐳 **NEW: Docker Support Available!**
+
+We now provide a complete Docker setup for DXSpider Mojo! See the [Docker Quick Start](#docker-quick-start) section below for container-based installation.
+
 ## Key Features
 - **Quick and Easy Installation**: Automates the setup process, allowing a functional DXSpider cluster to be deployed in minimal time.
 - **Wide OS Compatibility**: Tested and verified to work on numerous Linux distributions (details below).
 - **Minimal User Interaction**: Handles complex configurations with simple steps and prompts.
+- **🆕 Docker Support**: Run DXSpider in containers with volume persistence and web interface.
+
+---
+
+## Docker Quick Start
+
+### Prerequisites
+- Docker and Docker Compose installed
+- Basic knowledge of Docker containers
+
+### Quick Setup
+```bash
+# Clone the repository
+git clone https://github.com/glaukos78/dxspider_installation_v2.git
+cd dxspider_installation_v2
+
+# Quick setup with interactive script
+./docker-setup.sh
+
+# Or manual setup
+cp .env.example .env
+nano .env  # Edit with your callsign and information
+docker compose up -d
+```
+
+### Access Your Cluster
+- **Telnet**: `telnet localhost 7300`
+- **Web Interface**: `http://localhost:8080`
+- **Console**: `docker compose exec dxspider dx`
+
+For complete Docker documentation, see [README-Docker.md](README-Docker.md).
 
 ---
 

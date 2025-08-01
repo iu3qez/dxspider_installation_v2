@@ -1,0 +1,35 @@
+# DXSpider Installation Files
+*.log
+*.tmp
+
+# Docker related
+.env
+docker-compose.override.yml
+data/
+logs/
+
+# Backup files
+dxspider-backup-*.tar.gz
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Local development
+.local/
+.cache/
+
+# Runtime files
+*.pid
+*.socket
